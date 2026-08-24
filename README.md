@@ -32,22 +32,26 @@ Women's fashion e-commerce website built with Python, Flask and MySQL.
 
 ### 1. Database
 
-Start **XAMPP → MySQL**.
+Start XAMPP → MySQL.
 
-Open phpMyAdmin and create:
+Open phpMyAdmin and create a database named:
 
-```text
 glamour
 
-Import:
+Import the following SQL file:
 
 instance/glamour.sql
-2. Install Dependencies
 
-Open terminal in the project folder:
+### 2. Install Dependencies
+
+Open terminal in the project folder and run:
 
 pip install -r requirements.txt
-3. Run Application
+
+### 3. Run Application
+
+Run:
+
 python app.py
 
 Application:
