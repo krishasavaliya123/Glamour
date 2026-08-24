@@ -1,83 +1,31 @@
-Glamour — Women's Fashion E-Commerce Website
+Glamour
 
-Glamour is a Flask-based women's fashion e-commerce web application with MySQL database integration.
+Glamour is a women's fashion e-commerce website built using Python, Flask, MySQL, SQLAlchemy, HTML, CSS, JavaScript, and Jinja2. The project includes product browsing, categories, search, product details, cart, checkout, orders, user authentication, profile, and admin management with a premium Soft Rose Gold + Ivory design.
 
-The project includes product browsing, categories, search, user authentication, cart, checkout, orders, profile, and an admin panel.
+How to Run
 
-## Technologies
+1. Start MySQL
 
-- Python
-- Flask
-- MySQL
-- SQLAlchemy
-- PyMySQL
-- HTML
-- CSS
-- JavaScript
+Open XAMPP Control Panel and start MySQL.
 
-  Main Features
+2. Create Database
 
-Customer Side
+Open:
 
-Home page
+http://localhost/phpmyadmin
 
-Product listing
+Create a database named:
 
-Category filtering
+glamour
 
-Product search
+3. Import Database
 
-Product sorting by price
+Select the glamour database and import:
 
-Product details
+instance/glamour.sql
 
-User registration
+4. Open Project
 
-User login/logout
+Open the Glamour project in VS Code and open the terminal.
 
-Shopping cart
-
-Update cart quantity
-
-Remove cart items
-
-Checkout
-
-Order confirmation
-
-User profile
-
-Order history
-
-Admin Side
-
-Admin dashboard
-
-Product management
-
-Add product
-
-Edit product
-
-Delete product
-
-Product image upload
-
-Category management
-
-Add category
-
-Delete category
-
-Order management
-
-View orders
-
-Update order status
-
-User management
-
-View users
-
-Grant/revoke admin access
-
+cd Glamour
