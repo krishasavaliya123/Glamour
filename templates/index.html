@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Glamour — Women's Fashion | Home{% endblock %}
+
+{% block content %}
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+    <div class="hero-content">
+        <span class="hero-tag">New Season Collection</span>
+        <h1>Redefine Your <em>Style</em> Statement</h1>
+        <p>Explore our curated collection of premium women's fashion — from elegant dresses to contemporary ethnic wear. Made for women who dare to stand out.</p>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;">
+            <a href="{{ url_for('products') }}" class="btn btn-primary">
+                Shop Now <i class="fas fa-arrow-right"></i>
+            </a>
+            <a href="{{ url_for('products', category='dresses') }}" class="btn btn-outline">
+                Explore Dresses
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ CATEGORIES ═══ -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Shop by Category</h2>
+            <p>Find exactly what you're looking for</p>
+            <div class="accent-line"></div>
+        </div>
+        <div class="categories-grid">
+            {% for cat in categories %}
+            <a href="{{ url_for('products', category=cat.slug) }}" class="category-card">
+                <img src="{{ cat.image_url | img_url }}" alt="{{ cat.name }}" loading="lazy">
+                <div class="overlay">
+                    <div>
+                        <h3>{{ cat.name }}</h3>
+                        <span>Shop Now →</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ═══ FEATURED PRODUCTS ═══ -->
+{% if featured %}
+<section class="section" style="background:var(--clr-bg-2);">
+    <div class="container">
+        <div class="section-header">
+            <h2>Featured Collection</h2>
+            <p>Handpicked pieces our editors love</p>
+            <div class="accent-line"></div>
+        </div>
+        <div class="products-grid">
+            {% for product in featured %}
+            <div class="product-card">
+                {% if product.has_discount %}
+                <span class="badge">{{ product.discount_percent }}% Off</span>
+                {% endif %}
+                <a href="{{ url_for('product_detail', slug=product.slug) }}" class="img-wrap">
+                    <img src="{{ product.image_url | img_url }}" alt="{{ product.name }}" loading="lazy">
+                </a>
+                <div class="info">
+                    <div class="cat">{{ product.category.name }}</div>
+                    <h3><a href="{{ url_for('product_detail', slug=product.slug) }}">{{ product.name }}</a></h3>
+                    <div class="price-row">
+                        <span class="price">₹{{ "%.0f"|format(product.display_price) }}</span>
+                        {% if product.has_discount %}
+                        <span class="original-price">₹{{ "%.0f"|format(product.price) }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{{ url_for('products') }}" class="btn btn-outline">View All Products <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══ NEW ARRIVALS ═══ -->
+{% if new_arrivals %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2>New Arrivals</h2>
+            <p>The latest additions to our collection</p>
+            <div class="accent-line"></div>
+        </div>
+        <div class="products-grid">
+            {% for product in new_arrivals %}
+            <div class="product-card">
+                {% if product.has_discount %}
+                <span class="badge">{{ product.discount_percent }}% Off</span>
+                {% endif %}
+                <a href="{{ url_for('product_detail', slug=product.slug) }}" class="img-wrap">
+                    <img src="{{ product.image_url | img_url }}" alt="{{ product.name }}" loading="lazy">
+                </a>
+                <div class="info">
+                    <div class="cat">{{ product.category.name }}</div>
+                    <h3><a href="{{ url_for('product_detail', slug=product.slug) }}">{{ product.name }}</a></h3>
+                    <div class="price-row">
+                        <span class="price">₹{{ "%.0f"|format(product.display_price) }}</span>
+                        {% if product.has_discount %}
+                        <span class="original-price">₹{{ "%.0f"|format(product.price) }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══ PROMO BANNER ═══ -->
+<section class="section" style="background: linear-gradient(135deg, var(--clr-bg-2), #1a1a2e); padding: 60px 0;">
+    <div class="container text-center">
+        <h2 style="font-family:var(--font-heading);font-size:2rem;margin-bottom:12px;">Get 15% Off Your First Order</h2>
+        <p class="text-muted" style="max-width:500px;margin:0 auto 24px;">Sign up today and receive an exclusive welcome discount on your first purchase.</p>
+        <a href="{{ url_for('register') }}" class="btn btn-gold">Create Account <i class="fas fa-arrow-right"></i></a>
+    </div>
+</section>
+{% endblock %}

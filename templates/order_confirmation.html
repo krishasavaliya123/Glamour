@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Order Confirmed — Glamour{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="confirmation-page">
+            <div class="check-icon">✓</div>
+            <h1>Thank You!</h1>
+            <p class="order-id">Your order <strong>#{{ order.id }}</strong> has been placed successfully.</p>
+
+            <div class="confirmation-details">
+                <h3 style="font-family:var(--font-heading);font-size:1.2rem;margin-bottom:20px;">Order Details</h3>
+
+                <div class="line" style="display:flex;justify-content:space-between;padding:8px 0;font-size:.9rem;">
+                    <span class="text-muted">Order ID</span>
+                    <strong>#{{ order.id }}</strong>
+                </div>
+                <div class="line" style="display:flex;justify-content:space-between;padding:8px 0;font-size:.9rem;">
+                    <span class="text-muted">Date</span>
+                    <span>{{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+                </div>
+                <div class="line" style="display:flex;justify-content:space-between;padding:8px 0;font-size:.9rem;">
+                    <span class="text-muted">Status</span>
+                    <span class="order-status confirmed">{{ order.status }}</span>
+                </div>
+                <div class="line" style="display:flex;justify-content:space-between;padding:8px 0;font-size:.9rem;">
+                    <span class="text-muted">Payment</span>
+                    <span>{{ order.payment_method }}</span>
+                </div>
+                <div class="line" style="display:flex;justify-content:space-between;padding:8px 0;font-size:.9rem;">
+                    <span class="text-muted">Shipping</span>
+                    <span>{{ order.address }}, {{ order.city }}</span>
+                </div>
+
+                <div style="border-top:1px solid var(--clr-border);margin-top:16px;padding-top:16px;">
+                    <h4 style="font-size:.9rem;font-weight:600;margin-bottom:12px;">Items</h4>
+                    {% for item in order.items %}
+                    <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:.9rem;">
+                        <span>{{ item.product.name }} <span class="text-muted">× {{ item.quantity }}</span></span>
+                        <span>₹{{ "%.0f"|format(item.price * item.quantity) }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div
+                    style="border-top:1px solid var(--clr-border);margin-top:16px;padding-top:16px;display:flex;justify-content:space-between;font-size:1.2rem;font-weight:700;">
+                    <span>Total</span>
+                    <span class="text-accent">₹{{ "%.0f"|format(order.total) }}</span>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+                <a href="{{ url_for('products') }}" class="btn btn-primary">Continue Shopping</a>
+                <a href="{{ url_for('profile') }}" class="btn btn-outline">View All Orders</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

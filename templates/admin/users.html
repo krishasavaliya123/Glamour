@@ -1,0 +1,65 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Users — Admin{% endblock %}
+
+{% block admin_content %}
+<h1>Users ({{ users|length }})</h1>
+
+{% if users %}
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Joined</th>
+            <th>Orders</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in users %}
+        <tr>
+            <td>{{ user.id }}</td>
+            <td>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div
+                        style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--clr-accent),var(--clr-gold));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--clr-bg);">
+                        {{ user.name[0]|upper }}
+                    </div>
+                    <strong>{{ user.name }}</strong>
+                </div>
+            </td>
+            <td style="color:var(--clr-text-2);">{{ user.email }}</td>
+            <td>
+                {% if user.is_admin %}
+                <span
+                    style="background:rgba(232,180,184,.15);color:var(--clr-accent);padding:4px 12px;border-radius:var(--radius-full);font-size:.75rem;font-weight:600;">ADMIN</span>
+                {% else %}
+                <span
+                    style="background:var(--clr-bg-3);color:var(--clr-text-3);padding:4px 12px;border-radius:var(--radius-full);font-size:.75rem;font-weight:600;">CUSTOMER</span>
+                {% endif %}
+            </td>
+            <td>{{ user.created_at.strftime('%d %b %Y') }}</td>
+            <td>{{ user.orders|length }}</td>
+            <td>
+                <form action="{{ url_for('admin_user_toggle', user_id=user.id) }}" method="post">
+                    {% if user.id != current_user.id %}
+                    <button type="submit" class="btn btn-sm btn-outline" style="padding:6px 14px;font-size:.8rem;">
+                        {{ 'Revoke Admin' if user.is_admin else 'Make Admin' }}
+                    </button>
+                    {% else %}
+                    <span style="font-size:.8rem;color:var(--clr-text-3);">Current user</span>
+                    {% endif %}
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state">
+    <p class="text-muted">No users found.</p>
+</div>
+{% endif %}
+{% endblock %}

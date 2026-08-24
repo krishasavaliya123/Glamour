@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — Glamour{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>My Account</h1>
+        <div class="breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a>
+            <span>/</span>
+            <span>Profile</span>
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container-sm">
+        <div class="profile-header">
+            <div class="profile-avatar">{{ user.name[0]|upper }}</div>
+            <div>
+                <h1>{{ user.name }}</h1>
+                <div class="email">{{ user.email }}</div>
+                <div class="text-muted" style="font-size:.8rem;margin-top:4px;">Member since {{
+                    user.created_at.strftime('%B %Y') }}</div>
+            </div>
+        </div>
+
+        <h2 style="font-family:var(--font-heading);font-size:1.5rem;margin-bottom:24px;">Order History</h2>
+
+        {% if orders %}
+        <div class="orders-list">
+            {% for order in orders %}
+            <div class="order-card">
+                <div class="order-card-header">
+                    <h3>Order #{{ order.id }}</h3>
+                    <span class="order-status {{ order.status|lower }}">{{ order.status }}</span>
+                </div>
+                <div class="meta">
+                    <span>{{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+                    &middot;
+                    <span>{{ order.items|length }} item{{ 's' if order.items|length != 1 }}</span>
+                    &middot;
+                    <strong class="text-accent">₹{{ "%.0f"|format(order.total) }}</strong>
+                    &middot;
+                    <span>{{ order.payment_method }}</span>
+                </div>
+                <div style="margin-top:12px;">
+                    {% for oi in order.items %}
+                    <div
+                        style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;background:var(--clr-bg-3);border-radius:var(--radius-full);font-size:.8rem;margin:4px 4px 0 0;">
+                        {{ oi.product.name }} × {{ oi.quantity }}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div style="margin-top:10px;">
+                    <a href="{{ url_for('order_confirmation', order_id=order.id) }}"
+                        style="font-size:.85rem;font-weight:500;">
+                        View Details <i class="fas fa-arrow-right" style="font-size:.75rem;"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="icon">📦</div>
+            <h2>No orders yet</h2>
+            <p>Start shopping and your order history will appear here.</p>
+            <a href="{{ url_for('products') }}" class="btn btn-primary">Start Shopping</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

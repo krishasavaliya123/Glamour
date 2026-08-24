@@ -1,0 +1,93 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Products — Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-toolbar">
+    <h1>Products ({{ products|length }})</h1>
+    <a href="{{ url_for('admin_product_add') }}" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus"></i> Add Product
+    </a>
+</div>
+
+{% if products %}
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Featured</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for product in products %}
+        <tr>
+            <td>
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <img src="{{ product.image_url | img_url }}" alt=""
+                        style="width:50px;height:60px;object-fit:cover;border-radius:var(--radius-sm);">
+                    <div>
+                        <strong>{{ product.name }}</strong>
+                        <div style="font-size:.75rem;color:var(--clr-text-3);">{{ product.slug }}</div>
+                    </div>
+                </div>
+            </td>
+            <td>{{ product.category.name }}</td>
+            <td>
+                {% if product.has_discount %}
+                <span class="text-accent">₹{{ "%.0f"|format(product.sale_price) }}</span>
+                <span style="text-decoration:line-through;color:var(--clr-text-3);font-size:.8rem;">₹{{
+                    "%.0f"|format(product.price) }}</span>
+                {% else %}
+                ₹{{ "%.0f"|format(product.price) }}
+                {% endif %}
+            </td>
+            <!-- <td>
+                <span style="color:{{ 'var(--clr-danger)' if product.stock < 5 else 'var(--clr-success)' }}">
+                    {{ product.stock }}
+                </span>
+            </td> -->
+            <td>
+    {% if product.stock < 5 %}
+        <span style="color: var(--clr-danger);">{{ product.stock }}</span>
+    {% else %}
+        <span style="color: var(--clr-success);">{{ product.stock }}</span>
+    {% endif %}
+</td>
+            <td>
+                {% if product.featured %}
+                <i class="fas fa-star" style="color:var(--clr-gold);"></i>
+                {% else %}
+                <i class="far fa-star" style="color:var(--clr-text-3);"></i>
+                {% endif %}
+            </td>
+            <td>
+                <div class="actions">
+                    <a href="{{ url_for('admin_product_edit', product_id=product.id) }}" class="action-edit">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <form id="delete-product-{{ product.id }}"
+                        action="{{ url_for('admin_product_delete', product_id=product.id) }}" method="post"
+                        style="display:inline;">
+                        <button type="button" onclick="confirmDelete('delete-product-{{ product.id }}')"
+                            class="action-delete">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state">
+    <div class="icon">📦</div>
+    <h2>No products yet</h2>
+    <p>Add your first product to get started.</p>
+    <a href="{{ url_for('admin_product_add') }}" class="btn btn-primary">Add Product</a>
+</div>
+{% endif %}
+{% endblock %}

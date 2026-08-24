@@ -1,0 +1,64 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Dashboard — Admin{% endblock %}
+
+{% block admin_content %}
+<h1>Dashboard</h1>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="icon-bg orders"><i class="fas fa-shopping-cart"></i></div>
+        <div class="label">Total Orders</div>
+        <div class="value">{{ total_orders }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="icon-bg revenue"><i class="fas fa-rupee-sign"></i></div>
+        <div class="label">Total Revenue</div>
+        <div class="value">₹{{ "%.0f"|format(total_revenue) }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="icon-bg products"><i class="fas fa-box"></i></div>
+        <div class="label">Products</div>
+        <div class="value">{{ total_products }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="icon-bg users"><i class="fas fa-users"></i></div>
+        <div class="label">Users</div>
+        <div class="value">{{ total_users }}</div>
+    </div>
+</div>
+
+<!-- Recent Orders -->
+<h2 style="font-family:var(--font-heading);font-size:1.3rem;margin-bottom:18px;">Recent Orders</h2>
+
+{% if recent_orders %}
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in recent_orders %}
+        <tr>
+            <td><strong>#{{ order.id }}</strong></td>
+            <td>{{ order.user.name }}</td>
+            <td>{{ order.items|length }} item{{ 's' if order.items|length != 1 }}</td>
+            <td>₹{{ "%.0f"|format(order.total) }}</td>
+            <td><span class="order-status {{ order.status|lower }}">{{ order.status }}</span></td>
+            <td>{{ order.created_at.strftime('%d %b %Y') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state" style="padding:40px;">
+    <p class="text-muted">No orders yet.</p>
+</div>
+{% endif %}
+{% endblock %}

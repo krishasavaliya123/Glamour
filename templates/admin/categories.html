@@ -1,0 +1,80 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Categories — Admin{% endblock %}
+
+{% block admin_content %}
+<h1>Categories</h1>
+
+<!-- Add Category Form -->
+<div class="inline-form">
+    <h3 style="font-family:var(--font-heading);font-size:1.1rem;margin-bottom:18px;">Add New Category</h3>
+    <form action="{{ url_for('admin_categories') }}" method="post" enctype="multipart/form-data">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Category Name *</label>
+                <input type="text" name="name" id="name" required placeholder="e.g. Summer Collection">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Image *</label>
+            <p style="font-size:.8rem;color:var(--clr-text-3);margin-bottom:8px;">Upload a file 
+            </p>
+            <div style="display:flex; gap: 15px; margin-bottom: 10px;">
+                <input type="file" name="image_file" id="image_file" accept=".jpg,.jpeg,.png,.gif" style="flex:1;">
+                <!-- <span style="align-self:center; font-weight:bold;">OR</span> -->
+                <!-- <input type="url" name="image_url" id="image_url" placeholder="https://images.unsplash.com/..."
+                    style="flex:2;"> -->
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <input type="text" name="description" id="description" placeholder="Short description">
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add Category</button>
+    </form>
+</div>
+
+<!-- Categories List -->
+{% if categories %}
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Slug</th>
+            <th>Products</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for cat in categories %}
+        <tr>
+            <td>
+                <div style="display:flex;align-items:center;gap:12px;">
+                    {% if cat.image_url %}
+                    <img src="{{ cat.image_url | img_url }}"
+                        alt="" style="width:40px;height:40px;object-fit:cover;border-radius:var(--radius-sm);">
+                    {% endif %}
+                    <strong>{{ cat.name }}</strong>
+                </div>
+            </td>
+            <td style="color:var(--clr-text-3);">{{ cat.slug }}</td>
+            <td>{{ cat.products|length }}</td>
+            <td>
+                <div class="actions">
+                    <form id="delete-cat-{{ cat.id }}" action="{{ url_for('admin_category_delete', cat_id=cat.id) }}"
+                        method="post" style="display:inline;">
+                        <button type="button" onclick="confirmDelete('delete-cat-{{ cat.id }}')" class="action-delete">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state">
+    <p class="text-muted">No categories yet. Add one above.</p>
+</div>
+{% endif %}
+{% endblock %}

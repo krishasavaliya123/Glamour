@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Shop — Glamour{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Shop{% if current_category %} — {{ current_category|replace('-', ' ')|title }}{% endif %}</h1>
+        <div class="breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a>
+            <span>/</span>
+            <span>Shop</span>
+            {% if current_category %}<span>/</span><span>{{ current_category|replace('-', ' ')|title }}</span>{% endif
+            %}
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="shop-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <h3>Categories</h3>
+                <div class="sidebar-list">
+                    <a href="{{ url_for('products') }}" class="{{ 'active' if not current_category }}">All Products</a>
+                    {% for cat in categories %}
+                    <a href="{{ url_for('products', category=cat.slug, sort=current_sort) }}"
+                        class="{{ 'active' if current_category == cat.slug }}">
+                        {{ cat.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </aside>
+
+            <!-- Products -->
+            <div>
+                <div class="shop-toolbar">
+                    <span class="results-count">{{ pagination.total }} product{{ 's' if pagination.total != 1 }}
+                        found</span>
+
+                    <div style="display:flex;gap:12px;align-items:center;">
+                        <form action="{{ url_for('products') }}" method="get" style="display:flex;gap:8px;">
+                            {% if current_category %}
+                            <input type="hidden" name="category" value="{{ current_category }}">
+                            {% endif %}
+                            <input type="text" name="search" value="{{ search }}" placeholder="Search products..."
+                                style="padding:10px 16px;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:var(--radius-md);color:var(--clr-text);width:200px;">
+                            <button type="submit" class="btn btn-sm btn-outline"><i class="fas fa-search"></i></button>
+                        </form>
+                        <select id="sort-select" class="status-select">
+                            <option value="newest" {{ 'selected' if current_sort=='newest' }}>Newest First</option>
+                            <option value="price_low" {{ 'selected' if current_sort=='price_low' }}>Price: Low to High
+                            </option>
+                            <option value="price_high" {{ 'selected' if current_sort=='price_high' }}>Price: High to Low
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                {% if products %}
+                <div class="products-grid">
+                    {% for product in products %}
+                    <div class="product-card">
+                        {% if product.has_discount %}
+                        <span class="badge">{{ product.discount_percent }}% Off</span>
+                        {% endif %}
+                        <a href="{{ url_for('product_detail', slug=product.slug) }}" class="img-wrap">
+                            <img src="{{ product.image_url | img_url }}" alt="{{ product.name }}" loading="lazy">
+                        </a>
+                        <div class="info">
+                            <div class="cat">{{ product.category.name }}</div>
+                            <h3><a href="{{ url_for('product_detail', slug=product.slug) }}">{{ product.name }}</a></h3>
+                            <div class="price-row">
+                                <span class="price">₹{{ "%.0f"|format(product.display_price) }}</span>
+                                {% if product.has_discount %}
+                                <span class="original-price">₹{{ "%.0f"|format(product.price) }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if pagination.pages > 1 %}
+                <div class="pagination">
+                    {% if pagination.has_prev %}
+                    <a
+                        href="{{ url_for('products', page=pagination.prev_num, category=current_category, sort=current_sort, search=search) }}">&laquo;</a>
+                    {% endif %}
+                    {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                    {% if p %}
+                    <a href="{{ url_for('products', page=p, category=current_category, sort=current_sort, search=search) }}"
+                        class="{{ 'active' if p == pagination.page }}">{{ p }}</a>
+                    {% else %}
+                    <span>…</span>
+                    {% endif %}
+                    {% endfor %}
+                    {% if pagination.has_next %}
+                    <a
+                        href="{{ url_for('products', page=pagination.next_num, category=current_category, sort=current_sort, search=search) }}">&raquo;</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% else %}
+                <div class="empty-state">
+                    <div class="icon">🔍</div>
+                    <h2>No products found</h2>
+                    <p>Try adjusting your search or filter criteria.</p>
+                    <a href="{{ url_for('products') }}" class="btn btn-outline">View All Products</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Keep sort & category in URL when sorting
+    document.getElementById('sort-select').addEventListener('change', function () {
+        const url = new URL(window.location);
+        url.searchParams.set('sort', this.value);
+        url.searchParams.set('page', '1');
+        window.location = url;
+    });
+</script>
+{% endblock %}

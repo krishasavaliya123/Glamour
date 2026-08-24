@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} — Glamour{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a>
+            <span>/</span>
+            <a href="{{ url_for('products') }}">Shop</a>
+            <span>/</span>
+            <a href="{{ url_for('products', category=product.category.slug) }}">{{ product.category.name }}</a>
+            <span>/</span>
+            <span>{{ product.name }}</span>
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="product-detail">
+            <!-- Image -->
+            <div class="product-image">
+                <img src="{{ product.image_url | img_url }}" alt="{{ product.name }}">
+            </div>
+
+            <!-- Info -->
+            <div class="product-info">
+                <div class="category-label">{{ product.category.name }}</div>
+                <h1>{{ product.name }}</h1>
+
+                <div class="price-display">
+                    <span class="current">₹{{ "%.0f"|format(product.display_price) }}</span>
+                    {% if product.has_discount %}
+                    <span class="was">₹{{ "%.0f"|format(product.price) }}</span>
+                    <span class="off-badge">{{ product.discount_percent }}% OFF</span>
+                    {% endif %}
+                </div>
+
+                <p class="description">{{ product.description }}</p>
+
+                {% if product.stock > 0 %}
+                <p class="stock-info {{ 'low' if product.stock < 5 }}">
+                    <i class="fas fa-check-circle"></i>
+                    {% if product.stock < 5 %}Only {{ product.stock }} left in stock{% else %}In Stock{% endif %} </p>
+                        {% else %}
+                        <p class="stock-info" style="color:var(--clr-danger)"><i class="fas fa-times-circle"></i> Out of
+                            Stock</p>
+                        {% endif %}
+
+                        <form id="add-to-cart-form" action="{{ url_for('cart_add') }}" method="post">
+                            <input type="hidden" name="product_id" value="{{ product.id }}">
+
+                            <!-- Size Selector -->
+                            <div class="size-selector">
+                                <label>Select Size</label>
+                                <div class="size-options">
+                                    {% for size in product.sizes.split(',') %}
+                                    <input type="radio" name="size" value="{{ size }}" id="size-{{ size }}" {{ 'checked'
+                                        if loop.first }}>
+                                    <label for="size-{{ size }}">{{ size }}</label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <!-- Quantity -->
+                            <div class="qty-control">
+                                <button type="button" class="qty-minus">−</button>
+                                <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}">
+                                <button type="button" class="qty-plus">+</button>
+                            </div>
+
+                            <div class="add-to-cart-row">
+                                {% if product.stock > 0 %}
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    <i class="fas fa-shopping-bag"></i> Add to Cart
+                                </button>
+                                {% else %}
+                                <button type="button" class="btn btn-outline btn-block" disabled>Out of Stock</button>
+                                {% endif %}
+                            </div>
+                        </form>
+
+                        <!-- Details -->
+                        <div style="border-top:1px solid var(--clr-border);padding-top:20px;margin-top:10px;">
+                            <div style="display:flex;gap:24px;flex-wrap:wrap;">
+                                <div
+                                    style="display:flex;align-items:center;gap:8px;color:var(--clr-text-2);font-size:.85rem;">
+                                    <i class="fas fa-truck"></i> Free Shipping over ₹999
+                                </div>
+                                <div
+                                    style="display:flex;align-items:center;gap:8px;color:var(--clr-text-2);font-size:.85rem;">
+                                    <i class="fas fa-undo"></i> 7-Day Easy Returns
+                                </div>
+                                <div
+                                    style="display:flex;align-items:center;gap:8px;color:var(--clr-text-2);font-size:.85rem;">
+                                    <i class="fas fa-shield-alt"></i> Secure Checkout
+                                </div>
+                            </div>
+                        </div>
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        {% if related %}
+        <div style="margin-top:80px;">
+            <div class="section-header">
+                <h2>You May Also Like</h2>
+                <div class="accent-line"></div>
+            </div>
+            <div class="products-grid">
+                {% for p in related %}
+                <div class="product-card">
+                    {% if p.has_discount %}
+                    <span class="badge">{{ p.discount_percent }}% Off</span>
+                    {% endif %}
+                    <a href="{{ url_for('product_detail', slug=p.slug) }}" class="img-wrap">
+                        <img src="{{ p.image_url | img_url }}" alt="{{ p.name }}" loading="lazy">
+                    </a>
+                    <div class="info">
+                        <div class="cat">{{ p.category.name }}</div>
+                        <h3><a href="{{ url_for('product_detail', slug=p.slug) }}">{{ p.name }}</a></h3>
+                        <div class="price-row">
+                            <span class="price">₹{{ "%.0f"|format(p.display_price) }}</span>
+                            {% if p.has_discount %}
+                            <span class="original-price">₹{{ "%.0f"|format(p.price) }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

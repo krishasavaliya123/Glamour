@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Shopping Cart — Glamour{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Shopping Cart</h1>
+        <div class="breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a>
+            <span>/</span>
+            <span>Cart</span>
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        {% if items %}
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>
+                        <div class="cart-item-info">
+                            <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                            <div>
+                                <h4><a href="{{ url_for('product_detail', slug=item.product.slug) }}">{{
+                                        item.product.name }}</a></h4>
+                                <span class="size-label">Size: {{ item.size }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>₹{{ "%.0f"|format(item.product.display_price) }}</td>
+                    <td>
+                        <form action="{{ url_for('cart_update') }}" method="post"
+                            style="display:flex;align-items:center;gap:4px;">
+                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                            <div class="qty-control">
+                                <button type="submit" name="quantity" value="{{ item.quantity - 1 }}"
+                                    class="qty-minus">−</button>
+                                <input type="number" name="quantity" value="{{ item.quantity }}" min="0"
+                                    style="width:50px;" readonly>
+                                <button type="submit" name="quantity" value="{{ item.quantity + 1 }}"
+                                    class="qty-plus">+</button>
+                            </div>
+                        </form>
+                    </td>
+                    <td><strong>₹{{ "%.0f"|format(item.product.display_price * item.quantity) }}</strong></td>
+                    <td>
+                        <form action="{{ url_for('cart_remove', item_id=item.id) }}" method="post">
+                            <button type="submit"
+                                style="color:var(--clr-danger);cursor:pointer;background:none;border:none;font-size:1.1rem;">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="cart-summary">
+            <h3>Order Summary</h3>
+            <div class="line">
+                <span>Subtotal</span>
+                <span>₹{{ "%.0f"|format(total) }}</span>
+            </div>
+            <div class="line">
+                <span>Shipping</span>
+                <span>{{ 'Free' if total >= 999 else '₹99' }}</span>
+            </div>
+            <div class="line total">
+                <span>Total</span>
+                <span>₹{{ "%.0f"|format(total + (0 if total >= 999 else 99)) }}</span>
+            </div>
+            <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-block mt-3">
+                Proceed to Checkout <i class="fas fa-arrow-right"></i>
+            </a>
+            <a href="{{ url_for('products') }}" class="btn btn-outline btn-block mt-2" style="font-size:.85rem;">
+                Continue Shopping
+            </a>
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <div class="icon">🛒</div>
+            <h2>Your cart is empty</h2>
+            <p>Looks like you haven't added anything yet. Start shopping to fill it up!</p>
+            <a href="{{ url_for('products') }}" class="btn btn-primary">Start Shopping</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

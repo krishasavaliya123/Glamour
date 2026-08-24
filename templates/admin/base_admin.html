@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin — Glamour{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- ═══ ADMIN NAVBAR ═══ -->
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="{{ url_for('admin_dashboard') }}" class="navbar-logo">Glam<span>our</span> <span
+                    style="font-size:.8rem;color:var(--clr-text-3);font-family:var(--font-body);font-weight:400;margin-left:8px;">Admin</span></a>
+            <div class="navbar-actions">
+                <a href="{{ url_for('index') }}" class="nav-icon" title="View Store"><i class="fas fa-store"></i></a>
+                <a href="{{ url_for('logout') }}" class="nav-icon" title="Logout"><i
+                        class="fas fa-sign-out-alt"></i></a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══ FLASH MESSAGES ═══ -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-messages">
+        {% for category, message in messages %}
+        <div class="flash-msg {{ category }}">
+            <i
+                class="fas {% if category == 'success' %}fa-check-circle{% elif category == 'danger' %}fa-exclamation-circle{% elif category == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="admin-layout">
+        <!-- ═══ SIDEBAR ═══ -->
+        <aside class="admin-sidebar">
+            <div class="menu-title">Main</div>
+            <a href="{{ url_for('admin_dashboard') }}" class="{{ 'active' if request.endpoint == 'admin_dashboard' }}">
+                <i class="fas fa-chart-pie"></i> Dashboard
+            </a>
+
+            <div class="menu-title">Catalog</div>
+            <a href="{{ url_for('admin_products') }}" class="{{ 'active' if 'product' in request.endpoint }}">
+                <i class="fas fa-box"></i> Products
+            </a>
+            <a href="{{ url_for('admin_categories') }}" class="{{ 'active' if 'categor' in request.endpoint }}">
+                <i class="fas fa-tags"></i> Categories
+            </a>
+
+            <div class="menu-title">Sales</div>
+            <a href="{{ url_for('admin_orders') }}" class="{{ 'active' if 'order' in request.endpoint }}">
+                <i class="fas fa-shopping-cart"></i> Orders
+            </a>
+
+            <div class="menu-title">People</div>
+            <a href="{{ url_for('admin_users') }}" class="{{ 'active' if 'user' in request.endpoint }}">
+                <i class="fas fa-users"></i> Users
+            </a>
+        </aside>
+
+        <!-- ═══ CONTENT ═══ -->
+        <main class="admin-content">
+            {% block admin_content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>
